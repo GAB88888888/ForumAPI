@@ -36,9 +36,7 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
         if (result is! Map) break;
 
         allUsers.addAll(collectionMembers(result));
-        final view = result['hydra:view'];
-        final next = view is Map ? view['hydra:next']?.toString() : null;
-        nextPath = (next == null || next.isEmpty) ? '' : next;
+        nextPath = nextPagePath(result);
       }
 
       users = allUsers;

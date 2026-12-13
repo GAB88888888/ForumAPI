@@ -66,6 +66,16 @@ List<dynamic> collectionMembers(dynamic response) {
   return <dynamic>[];
 }
 
+/// Chemin de la page suivante d'une collection, ou '' s'il n'y en a pas.
+/// Accepte l'ancien format (hydra:view / hydra:next) et le nouveau (view / next).
+String nextPagePath(dynamic collection) {
+  if (collection is! Map) return '';
+  final view = collection['hydra:view'] ?? collection['view'];
+  if (view is! Map) return '';
+  final next = (view['hydra:next'] ?? view['next'])?.toString();
+  return next ?? '';
+}
+
 Future<dynamic> apiRequest(
   String method,
   String path, {
@@ -171,9 +181,7 @@ Future<Map<String, dynamic>> findUserProfileByEmail(String email) async {
       }
     }
 
-    final view = collection is Map ? collection['hydra:view'] : null;
-    final next = view is Map ? view['hydra:next']?.toString() : null;
-    nextPath = (next == null || next.isEmpty) ? '' : next;
+    nextPath = nextPagePath(collection);
   }
 
   throw Exception(

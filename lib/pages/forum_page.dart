@@ -38,9 +38,7 @@ class _ForumPageState extends State<ForumPage> {
         if (result is! Map) break;
 
         allMessages.addAll(collectionMembers(result));
-        final view = result['hydra:view'];
-        final next = view is Map ? view['hydra:next']?.toString() : null;
-        nextPath = (next == null || next.isEmpty) ? '' : next;
+        nextPath = nextPagePath(result);
       }
 
       messages = allMessages;
