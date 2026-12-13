@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../config/app_theme.dart';
 import '../services/api_service.dart';
 
 class RegisterPage extends StatefulWidget {
@@ -13,7 +14,8 @@ class _RegisterPageState extends State<RegisterPage> {
   final TextEditingController prenomController = TextEditingController();
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
-  final TextEditingController confirmPasswordController = TextEditingController();
+  final TextEditingController confirmPasswordController =
+      TextEditingController();
 
   bool loading = false;
   bool hidePassword = true;
@@ -31,9 +33,7 @@ class _RegisterPageState extends State<RegisterPage> {
         password.isEmpty ||
         confirmPassword.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Veuillez remplir tous les champs.'),
-        ),
+        const SnackBar(content: Text('Veuillez remplir tous les champs.')),
       );
       return;
     }
@@ -75,7 +75,7 @@ class _RegisterPageState extends State<RegisterPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Compte créé avec succès !'),
-          backgroundColor: Colors.green,
+          backgroundColor: AppColors.primary,
         ),
       );
 
@@ -83,9 +83,7 @@ class _RegisterPageState extends State<RegisterPage> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Erreur lors de l’inscription : $e'),
-        ),
+        SnackBar(content: Text('Erreur lors de l’inscription : $e')),
       );
     } finally {
       if (mounted) {
@@ -107,19 +105,23 @@ class _RegisterPageState extends State<RegisterPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Inscription'),
-      ),
+      appBar: AppBar(title: const Text('Inscription')),
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(25),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Icon(
-                Icons.person_add_alt_1,
-                size: 70,
-                color: Colors.indigo,
+              const Center(
+                child: CircleAvatar(
+                  radius: 44,
+                  backgroundColor: AppColors.primary,
+                  child: Icon(
+                    Icons.person_add_alt_1,
+                    size: 46,
+                    color: Colors.white,
+                  ),
+                ),
               ),
               const SizedBox(height: 20),
               const Text(
@@ -128,6 +130,7 @@ class _RegisterPageState extends State<RegisterPage> {
                 style: TextStyle(
                   fontSize: 28,
                   fontWeight: FontWeight.bold,
+                  color: AppColors.primaryDark,
                 ),
               ),
               const SizedBox(height: 10),
@@ -141,7 +144,6 @@ class _RegisterPageState extends State<RegisterPage> {
                 decoration: const InputDecoration(
                   labelText: 'Nom',
                   prefixIcon: Icon(Icons.person),
-                  border: OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 18),
@@ -150,7 +152,6 @@ class _RegisterPageState extends State<RegisterPage> {
                 decoration: const InputDecoration(
                   labelText: 'Prénom',
                   prefixIcon: Icon(Icons.person_outline),
-                  border: OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 18),
@@ -160,7 +161,6 @@ class _RegisterPageState extends State<RegisterPage> {
                 decoration: const InputDecoration(
                   labelText: 'Adresse e-mail',
                   prefixIcon: Icon(Icons.email),
-                  border: OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 18),
@@ -172,9 +172,7 @@ class _RegisterPageState extends State<RegisterPage> {
                   prefixIcon: const Icon(Icons.lock),
                   suffixIcon: IconButton(
                     icon: Icon(
-                      hidePassword
-                          ? Icons.visibility
-                          : Icons.visibility_off,
+                      hidePassword ? Icons.visibility : Icons.visibility_off,
                     ),
                     onPressed: () {
                       setState(() {
@@ -182,7 +180,6 @@ class _RegisterPageState extends State<RegisterPage> {
                       });
                     },
                   ),
-                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 18),
@@ -192,7 +189,6 @@ class _RegisterPageState extends State<RegisterPage> {
                 decoration: const InputDecoration(
                   labelText: 'Confirmer le mot de passe',
                   prefixIcon: Icon(Icons.lock_outline),
-                  border: OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 28),

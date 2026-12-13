@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../models/session.dart';
+import '../config/app_theme.dart';
 
 class ProfilePage extends StatelessWidget {
   final Map<String, dynamic> profile;
@@ -22,16 +22,17 @@ class ProfilePage extends StatelessWidget {
           const Center(
             child: CircleAvatar(
               radius: 48,
-              child: Icon(Icons.person, size: 52),
+              backgroundColor: AppColors.primary,
+              child: Icon(Icons.person, size: 52, color: Colors.white),
             ),
           ),
           const SizedBox(height: 16),
           Center(
             child: Text(
               fullName.isEmpty ? 'Mon compte' : fullName,
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
               textAlign: TextAlign.center,
             ),
           ),
@@ -55,14 +56,6 @@ class ProfilePage extends StatelessWidget {
                   leading: const Icon(Icons.email_outlined),
                   title: const Text('Adresse e-mail'),
                   subtitle: Text(email.isEmpty ? 'Non renseignée' : email),
-                ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.numbers),
-                  title: const Text('Identifiant du compte'),
-                  subtitle: Text(
-                    currentUserId.isEmpty ? 'Non renseigné' : currentUserId,
-                  ),
                 ),
               ],
             ),

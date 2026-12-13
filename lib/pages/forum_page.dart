@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../config/app_theme.dart';
 import '../models/session.dart';
 import '../services/api_service.dart';
 import 'admin_users_page.dart';
@@ -139,9 +140,7 @@ class _ForumPageState extends State<ForumPage> {
         content: TextField(
           controller: controller,
           maxLines: 4,
-          decoration: const InputDecoration(
-            hintText: 'Votre réponse...',
-          ),
+          decoration: const InputDecoration(hintText: 'Votre réponse...'),
         ),
         actions: [
           TextButton(
@@ -179,11 +178,13 @@ class _ForumPageState extends State<ForumPage> {
     }
   }
 
-  Future<void> deleteMessage(String id) async {
+  Future<void> deleteMessage(String id, {bool isReply = false}) async {
     final bool? confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Supprimer ce message ?'),
+        title: Text(
+          isReply ? 'Supprimer cette réponse ?' : 'Supprimer ce message ?',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -207,11 +208,17 @@ class _ForumPageState extends State<ForumPage> {
     }
   }
 
-  Future<void> editMessage(String id, String oldContent, String oldTitle) async {
-    final TextEditingController titleController =
-        TextEditingController(text: oldTitle);
-    final TextEditingController contentController =
-        TextEditingController(text: oldContent);
+  Future<void> editMessage(
+    String id,
+    String oldContent,
+    String oldTitle,
+  ) async {
+    final TextEditingController titleController = TextEditingController(
+      text: oldTitle,
+    );
+    final TextEditingController contentController = TextEditingController(
+      text: oldContent,
+    );
 
     final bool? result = await showDialog<bool>(
       context: context,
@@ -264,9 +271,9 @@ class _ForumPageState extends State<ForumPage> {
 
   void showError(dynamic error) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('$error')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text('$error')));
   }
 
   @override
@@ -285,15 +292,13 @@ class _ForumPageState extends State<ForumPage> {
         actions: [
           if (isAdmin)
             TextButton.icon(
-              style: TextButton.styleFrom(foregroundColor: Colors.indigo),
+              style: TextButton.styleFrom(foregroundColor: Colors.white),
               icon: const Icon(Icons.admin_panel_settings),
               label: const Text('Administration'),
               onPressed: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(
-                    builder: (_) => const AdminUsersPage(),
-                  ),
+                  MaterialPageRoute(builder: (_) => const AdminUsersPage()),
                 );
               },
             ),
@@ -321,9 +326,7 @@ class _ForumPageState extends State<ForumPage> {
               isAdmin = false;
               Navigator.pushReplacement(
                 context,
-                MaterialPageRoute(
-                  builder: (_) => const LoginPage(),
-                ),
+                MaterialPageRoute(builder: (_) => const LoginPage()),
               );
             },
           ),
@@ -339,153 +342,165 @@ class _ForumPageState extends State<ForumPage> {
         child: loading
             ? const Center(child: CircularProgressIndicator())
             : rootMessages.isEmpty
-                ? const Center(
-                    child: Text('Aucune publication pour le moment.'),
-                  )
-                : ListView.builder(
-                    padding: const EdgeInsets.all(16),
-                    itemCount: rootMessages.length,
-                    itemBuilder: (context, index) {
-                      final message = rootMessages[index] as Map;
-                      final id = '${message['id']}';
-                      final title = '${message['titre'] ?? ''}';
-                      final content =
-                          '${message['contenu'] ?? message['content'] ?? ''}';
+            ? const Center(child: Text('Aucune publication pour le moment.'))
+            : ListView.builder(
+                padding: const EdgeInsets.all(16),
+                itemCount: rootMessages.length,
+                itemBuilder: (context, index) {
+                  final message = rootMessages[index] as Map;
+                  final id = '${message['id']}';
+                  final title = '${message['titre'] ?? ''}';
+                  final content =
+                      '${message['contenu'] ?? message['content'] ?? ''}';
 
-                      final author = message['user'] is Map
-                          ? message['user']
-                          : (message['author'] is Map
-                              ? message['author']
-                              : <String, dynamic>{});
+                  final author = message['user'] is Map
+                      ? message['user']
+                      : (message['author'] is Map
+                            ? message['author']
+                            : <String, dynamic>{});
 
-                      final authorNom = author['nom'] ?? '';
-                      final authorPrenom = author['prenom'] ?? '';
-                      final authorName = '$authorPrenom $authorNom'.trim().isEmpty
-                          ? (author['email'] ?? 'Utilisateur')
-                          : '$authorPrenom $authorNom';
+                  final authorNom = author['nom'] ?? '';
+                  final authorPrenom = author['prenom'] ?? '';
+                  final authorName = '$authorPrenom $authorNom'.trim().isEmpty
+                      ? (author['email'] ?? 'Utilisateur')
+                      : '$authorPrenom $authorNom';
 
-                      final authorId =
-                          relationId(message['user']) ?? relationId(author);
-                      final isOwner = authorId == currentUserId;
-                      final canDelete = isAdmin || isOwner;
-                      final List<dynamic> replies = messages.where((item) {
-                        if (item is! Map) return false;
-                        return relationId(item['parent']) == id;
-                      }).toList();
+                  final authorId =
+                      relationId(message['user']) ?? relationId(author);
+                  final isOwner = authorId == currentUserId;
+                  final canDelete = isAdmin || isOwner;
+                  final List<dynamic> replies = messages.where((item) {
+                    if (item is! Map) return false;
+                    return relationId(item['parent']) == id;
+                  }).toList();
 
-                      return Card(
-                        margin: const EdgeInsets.only(bottom: 15),
-                        child: Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                  return Card(
+                    margin: const EdgeInsets.only(bottom: 15),
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
                             children: [
-                              Row(
-                                children: [
-                                  const CircleAvatar(
-                                    child: Icon(Icons.person),
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Expanded(
-                                    child: Text(
-                                      authorName,
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ),
-                                  if (canDelete)
-                                    PopupMenuButton<String>(
-                                      onSelected: (value) {
-                                        if (value == 'edit') {
-                                          editMessage(id, content, title);
-                                        }
-                                        if (value == 'delete') {
-                                          deleteMessage(id);
-                                        }
-                                      },
-                                      itemBuilder: (_) => [
-                                        if (isOwner)
-                                          const PopupMenuItem(
-                                            value: 'edit',
-                                            child: Text('Modifier'),
-                                          ),
-                                        const PopupMenuItem(
-                                          value: 'delete',
-                                          child: Text('Supprimer'),
-                                        ),
-                                      ],
-                                    ),
-                                ],
-                              ),
-                              const SizedBox(height: 12),
-                              if (title.isNotEmpty)
-                                Text(
-                                  title,
+                              const CircleAvatar(child: Icon(Icons.person)),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  authorName,
                                   style: const TextStyle(
-                                    fontSize: 18,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
-                              const SizedBox(height: 8),
-                              Text(
-                                content,
-                                style: const TextStyle(fontSize: 16),
                               ),
-                              const SizedBox(height: 10),
-                              TextButton.icon(
-                                onPressed: () => replyMessage(id),
-                                icon: const Icon(Icons.reply),
-                                label: const Text('Répondre'),
-                              ),
-                              ...replies.map<Widget>((reply) {
-                                final replyAuthorMap = reply['user'] is Map
-                                    ? reply['user']
-                                    : (reply['author'] is Map
-                                        ? reply['author']
-                                        : <String, dynamic>{});
-                                final rNom = replyAuthorMap['nom'] ?? '';
-                                final rPrenom = replyAuthorMap['prenom'] ?? '';
-                                final replyAuthor = '$rPrenom $rNom'.trim().isEmpty
-                                    ? (replyAuthorMap['email'] ??
-                                        'Utilisateur')
-                                    : '$rPrenom $rNom';
-
-                                return Container(
-                                  width: double.infinity,
-                                  margin: const EdgeInsets.only(
-                                    top: 8,
-                                    left: 15,
-                                  ),
-                                  padding: const EdgeInsets.all(12),
-                                  decoration: BoxDecoration(
-                                    color: Colors.grey.shade100,
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        replyAuthor,
-                                        style: const TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                        ),
+                              if (canDelete)
+                                PopupMenuButton<String>(
+                                  onSelected: (value) {
+                                    if (value == 'edit') {
+                                      editMessage(id, content, title);
+                                    }
+                                    if (value == 'delete') {
+                                      deleteMessage(id);
+                                    }
+                                  },
+                                  itemBuilder: (_) => [
+                                    if (isOwner)
+                                      const PopupMenuItem(
+                                        value: 'edit',
+                                        child: Text('Modifier'),
                                       ),
-                                      const SizedBox(height: 5),
-                                      Text(
-                                        '${reply['contenu'] ?? reply['content'] ?? ''}',
-                                      ),
-                                    ],
-                                  ),
-                                );
-                              }),
+                                    const PopupMenuItem(
+                                      value: 'delete',
+                                      child: Text('Supprimer'),
+                                    ),
+                                  ],
+                                ),
                             ],
                           ),
-                        ),
-                      );
-                    },
-                  ),
+                          const SizedBox(height: 12),
+                          if (title.isNotEmpty)
+                            Text(
+                              title,
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          const SizedBox(height: 8),
+                          Text(content, style: const TextStyle(fontSize: 16)),
+                          const SizedBox(height: 10),
+                          TextButton.icon(
+                            onPressed: () => replyMessage(id),
+                            icon: const Icon(Icons.reply),
+                            label: const Text('Répondre'),
+                          ),
+                          ...replies.map<Widget>((reply) {
+                            final replyAuthorMap = reply['user'] is Map
+                                ? reply['user']
+                                : (reply['author'] is Map
+                                      ? reply['author']
+                                      : <String, dynamic>{});
+                            final rNom = replyAuthorMap['nom'] ?? '';
+                            final rPrenom = replyAuthorMap['prenom'] ?? '';
+                            final replyAuthor = '$rPrenom $rNom'.trim().isEmpty
+                                ? (replyAuthorMap['email'] ?? 'Utilisateur')
+                                : '$rPrenom $rNom';
+                            final replyId = '${reply['id']}';
+                            final canDeleteReply =
+                                isAdmin ||
+                                relationId(reply['user']) == currentUserId;
+
+                            return Container(
+                              width: double.infinity,
+                              margin: const EdgeInsets.only(top: 8, left: 15),
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: AppColors.reply,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          replyAuthor,
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      ),
+                                      if (canDeleteReply)
+                                        IconButton(
+                                          icon: const Icon(
+                                            Icons.delete_outline,
+                                            color: Colors.red,
+                                            size: 20,
+                                          ),
+                                          visualDensity: VisualDensity.compact,
+                                          tooltip: 'Supprimer la réponse',
+                                          onPressed: () => deleteMessage(
+                                            replyId,
+                                            isReply: true,
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 5),
+                                  Text(
+                                    '${reply['contenu'] ?? reply['content'] ?? ''}',
+                                  ),
+                                ],
+                              ),
+                            );
+                          }),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
       ),
     );
   }

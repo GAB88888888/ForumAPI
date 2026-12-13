@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'config/app_theme.dart';
 import 'pages/login_page.dart';
 
 class ForumApp extends StatelessWidget {
@@ -9,11 +10,7 @@ class ForumApp extends StatelessWidget {
     return MaterialApp(
       title: 'Forum',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorSchemeSeed: Colors.indigo,
-        scaffoldBackgroundColor: const Color(0xFFF5F6FA),
-      ),
+      theme: buildAppTheme(),
       home: const LoginPage(),
     );
   }
