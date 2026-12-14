@@ -55,7 +55,29 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
     }
   }
 
-  Future<void> deleteUser(String id) async {
+  Future<void> deleteUser(String id, String name) async {
+    final bool? confirm = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text('Supprimer le compte de $name ?'),
+        content: const Text(
+          'Cette action est définitive.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Annuler'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Colors.red),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Supprimer'),
+          ),
+        ],
+      ),
+    );
+    if (confirm != true) return;
+
     try {
       await apiRequest('DELETE', '/users/$id');
       await loadUsers();
@@ -425,7 +447,7 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
                           ),
                           IconButton(
                             icon: const Icon(Icons.delete, color: Colors.red),
-                            onPressed: () => deleteUser(id),
+                            onPressed: () => deleteUser(id, '$displayName'),
                             tooltip: 'Supprimer',
                           ),
                         ],

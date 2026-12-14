@@ -80,9 +80,7 @@ class _LoginPageState extends State<LoginPage> {
       );
     } catch (e) {
       if (!mounted) return;
-      final message = '$e'.contains('banni')
-          ? 'Ce compte a été bloqué par un administrateur.'
-          : 'Connexion impossible : $e';
+      final message = loginErrorMessage(e);
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(message)));

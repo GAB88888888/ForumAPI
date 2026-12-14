@@ -76,6 +76,19 @@ String nextPagePath(dynamic collection) {
   return next ?? '';
 }
 
+/// Message affiché à l'utilisateur quand la connexion échoue.
+/// L'erreur brute de l'API (code HTTP et JSON) n'est jamais montrée.
+String loginErrorMessage(Object error) {
+  final text = '$error';
+  if (text.contains('banni')) {
+    return 'Ce compte a été bloqué par un administrateur.';
+  }
+  if (text.contains('HTTP 401')) {
+    return 'E-mail ou mot de passe incorrect.';
+  }
+  return 'Connexion impossible. Vérifiez votre connexion internet et réessayez.';
+}
+
 Future<dynamic> apiRequest(
   String method,
   String path, {
