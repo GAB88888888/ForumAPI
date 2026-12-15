@@ -18,8 +18,6 @@ class _ForumPageState extends State<ForumPage> {
   List<dynamic> messages = [];
   bool loading = true;
 
-  /// IRI du forum envoyée à l'API avec chaque nouveau message.
-  String get forumIri => resourceIri('forums', widget.forumId);
 
   @override
   void initState() {
@@ -117,7 +115,6 @@ class _ForumPageState extends State<ForumPage> {
     }
 
     try {
-      final userIri = await fetchResourceIri('/users/$currentUserId');
 
       await apiRequest(
         'POST',
@@ -125,9 +122,7 @@ class _ForumPageState extends State<ForumPage> {
         body: {
           'titre': title,
           'contenu': content,
-          'datePoste': DateTime.now().toIso8601String(),
-          'user': userIri,
-          'forum': forumIri,
+          'forum': await fetchResourceIri('/forums/${widget.forumId}'),
         },
       );
       await loadMessages();
@@ -164,7 +159,6 @@ class _ForumPageState extends State<ForumPage> {
     if (content == null || content.trim().isEmpty) return;
 
     try {
-      final userIri = await fetchResourceIri('/users/$currentUserId');
       final parentIri = await fetchResourceIri('/messages/$id');
 
       await apiRequest(
@@ -172,11 +166,9 @@ class _ForumPageState extends State<ForumPage> {
         '/messages',
         body: {
           'titre': 'Réponse',
-          'datePoste': DateTime.now().toIso8601String(),
           'contenu': content.trim(),
-          'user': userIri,
           'parent': parentIri,
-          'forum': forumIri,
+          'forum': await fetchResourceIri('/forums/${widget.forumId}'),
         },
       );
       await loadMessages();
