@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../config/app_theme.dart';
 import '../models/session.dart';
 import '../services/api_service.dart';
-import 'forum_page.dart';
+import 'forums_page.dart';
 import 'register_page.dart';
 
 class LoginPage extends StatefulWidget {
@@ -76,7 +76,7 @@ class _LoginPageState extends State<LoginPage> {
 
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (_) => const ForumPage()),
+        MaterialPageRoute(builder: (_) => const ForumsPage()),
       );
     } catch (e) {
       if (!mounted) return;

@@ -54,6 +54,13 @@ String? relationId(dynamic value) {
   return null;
 }
 
+/// IRI d'une ressource de l'API, par exemple resourceIri('forums', '3')
+/// donne '/forum/api/forums/3' (chemin de l'API sur le nuage).
+String resourceIri(String resource, String id, {String baseUrl = apiUrl}) {
+  final path = Uri.parse(baseUrl).path.replaceAll(RegExp(r'/+$'), '');
+  return '$path/$resource/$id';
+}
+
 List<dynamic> collectionMembers(dynamic response) {
   if (response is List) return response;
   if (response is Map) {

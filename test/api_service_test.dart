@@ -49,6 +49,20 @@ void main() {
     });
   });
 
+  group('resourceIri (forum d’un nouveau message)', () {
+    test('construit l’IRI à partir de l’adresse de l’API', () {
+      expect(resourceIri('forums', '3'), '/forum/api/forums/3');
+      expect(
+        resourceIri('forums', '7', baseUrl: 'http://localhost:8000/api/'),
+        '/api/forums/7',
+      );
+    });
+
+    test('relationId relit l’identifiant de cette IRI', () {
+      expect(relationId(resourceIri('forums', '12')), '12');
+    });
+  });
+
   group('collectionMembers', () {
     test('lit member, hydra:member ou une liste directe', () {
       expect(collectionMembers({'member': [1, 2]}), [1, 2]);

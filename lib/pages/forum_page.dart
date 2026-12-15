@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 import '../config/app_theme.dart';
 import '../models/session.dart';
 import '../services/api_service.dart';
-import 'admin_users_page.dart';
-import 'login_page.dart';
-import 'profile_page.dart';
 
+/// Messages d'un forum : sujets du plus récent au plus ancien, avec leurs réponses.
 class ForumPage extends StatefulWidget {
-  const ForumPage({super.key});
+  const ForumPage({super.key, required this.forumId, required this.forumNom});
+
+  final String forumId;
+  final String forumNom;
 
   @override
   State<ForumPage> createState() => _ForumPageState();
@@ -16,6 +17,9 @@ class ForumPage extends StatefulWidget {
 class _ForumPageState extends State<ForumPage> {
   List<dynamic> messages = [];
   bool loading = true;
+
+  /// IRI du forum envoyée à l'API avec chaque nouveau message.
+  String get forumIri => resourceIri('forums', widget.forumId);
 
   @override
   void initState() {
@@ -28,7 +32,8 @@ class _ForumPageState extends State<ForumPage> {
 
     try {
       final List<dynamic> allMessages = <dynamic>[];
-      String nextPath = '/messages?order[id]=desc';
+      // Filtre de l'API : seulement les messages (et réponses) de ce forum.
+      String nextPath = '/messages?forum=${widget.forumId}&order[id]=desc';
 
       for (var page = 0; page < 50 && nextPath.isNotEmpty; page++) {
         final result = await apiRequest('GET', nextPath);
@@ -122,6 +127,7 @@ class _ForumPageState extends State<ForumPage> {
           'contenu': content,
           'datePoste': DateTime.now().toIso8601String(),
           'user': userIri,
+          'forum': forumIri,
         },
       );
       await loadMessages();
@@ -170,6 +176,7 @@ class _ForumPageState extends State<ForumPage> {
           'contenu': content.trim(),
           'user': userIri,
           'parent': parentIri,
+          'forum': forumIri,
         },
       );
       await loadMessages();
@@ -285,52 +292,10 @@ class _ForumPageState extends State<ForumPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'Forum',
-          style: TextStyle(fontWeight: FontWeight.bold),
+        title: Text(
+          widget.forumNom,
+          style: const TextStyle(fontWeight: FontWeight.bold),
         ),
-        actions: [
-          if (isAdmin)
-            TextButton.icon(
-              style: TextButton.styleFrom(foregroundColor: Colors.white),
-              icon: const Icon(Icons.admin_panel_settings),
-              label: const Text('Administration'),
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const AdminUsersPage()),
-                );
-              },
-            ),
-          IconButton(
-            tooltip: 'Mon profil',
-            icon: const Icon(Icons.account_circle_outlined),
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) =>
-                      ProfilePage(profile: currentUserProfile ?? {}),
-                ),
-              );
-            },
-          ),
-          IconButton(
-            tooltip: 'Déconnexion',
-            icon: const Icon(Icons.logout),
-            onPressed: () {
-              jwtToken = null;
-              currentUserId = '';
-              currentUserName = '';
-              currentUserProfile = null;
-              isAdmin = false;
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (_) => const LoginPage()),
-              );
-            },
-          ),
-        ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: createMessage,
@@ -342,7 +307,7 @@ class _ForumPageState extends State<ForumPage> {
         child: loading
             ? const Center(child: CircularProgressIndicator())
             : rootMessages.isEmpty
-            ? const Center(child: Text('Aucune publication pour le moment.'))
+            ? const Center(child: Text('Aucun message dans ce forum pour le moment.'))
             : ListView.builder(
                 padding: const EdgeInsets.all(16),
                 itemCount: rootMessages.length,
